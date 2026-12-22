@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mr. Ameen Sharqawy | القاموس الناطق</title>
+<meta name="description" content="القاموس الناطق: قاموس صوتي لكل صف من الأول الابتدائي لتالتة الإعدادي. اختار الصف أو المرحلة، حوّل على إنستا باي أو المحفظة، واستلم ملف اللينكات في «طلباتي».">
+<meta name="theme-color" content="#1e1240">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============================================================
+     BRAND SLOT
+     المتجر باسم صاحبه Mr. Ameen Sharqawy، والمنتج «القاموس الناطق» تحته.
+     ============================================================ -->
+<header class="site-head">
+  <div class="hbar">
+    <a class="brand" href="#" data-go="welcome">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+        <defs>
+          <linearGradient id="mg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#ff8a3d"/>
+          </linearGradient>
+        </defs>
+        <rect width="48" height="48" rx="14" fill="url(#mg)"/>
+        <path d="M20 18h4.2l6.3-4.4v20.8L24.2 30H20a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3z" fill="#fff"/>
+        <path d="M34 18.4a7.6 7.6 0 0 1 0 11.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>
+      </svg>
+      <span class="btext">
+        <b class="wordmark">Mr. Ameen Sharqawy</b>
+        <small>القاموس الناطق · ابتدائي وإعدادي</small>
+      </span>
+    </a>
+    <span class="sp"></span>
+    <button class="nav-pill" data-go="orders" id="navOrders" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-3.2L6 21z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      طلباتي
+    </button>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+
+  <!-- ==================== 1. الدخول ==================== -->
+  <section class="view" id="view-welcome" hidden>
+    <div class="hero">
+      <p class="eyebrow">لأولياء الأمور والمدرسين</p>
+      <h1>القاموس الناطق<br><span>الكلمة تتسمع… مش تتحفظ</span></h1>
+      <p class="lead">قاموس صوتي لكل صف، من الأول الابتدائي لتالتة الإعدادي: كلمات الدروس تتسمع بصوت واضح، تفتحها من الموبايل أو اللاب توب، وتفضل معاك طول الترم.</p>
+      <div class="badges">
+        <span>٩ صفوف</span>
+        <span>صوت واضح</span>
+        <span>تسليم على الموقع</span>
+      </div>
+    </div>
+
+    <div class="card" id="card-register">
+      <h2 class="card-title">أول مرة هنا؟</h2>
+      <p class="card-sub">سجّل اسمك ورقمك مرة واحدة، وهتلاقي طلباتك بعد كده برقم موبايلك.</p>
+      <form id="form-register" novalidate>
+        <label class="field">
+          <span>الاسم بالكامل</span>
+          <input type="text" id="reg-name" name="name" autocomplete="name" placeholder="مثال: منى إبراهيم">
+        </label>
+        <label class="field">
+          <span>رقم الموبايل</span>
+          <input type="tel" id="reg-phone" name="phone" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx" maxlength="11">
+        </label>
+        <p class="err" id="reg-err" hidden></p>
+        <button class="btn btn-primary btn-block" type="submit">سجّل وابدأ</button>
+        <p class="fine">رقمك هو مفتاح طلباتك، اكتبه صح.</p>
+      </form>
+    </div>
+
+    <div class="card card-quiet">
+      <h2 class="card-title">متابع طلبك؟</h2>
+      <p class="card-sub">مش محتاج اسمك. اكتب رقم الموبايل اللي سجلت بيه بس.</p>
+      <form id="form-lookup" novalidate>
+        <label class="field">
+          <span>رقم الموبايل</span>
+          <input type="tel" id="look-phone" name="phone" inputmode="numeric" placeholder="01xxxxxxxxx" maxlength="11">
+        </label>
+        <p class="err" id="look-err" hidden></p>
+        <button class="btn btn-ghost btn-block" type="submit">شوف طلباتي</button>
+      </form>
+    </div>
+
+    <!-- شريط «إزاي تشتري» -->
+    <section class="howto" id="howto">
+      <h2 class="sec-title">إزاي تشتري؟</h2>
+      <p class="sec-sub">أربع خطوات، وملف اللينكات بيوصلك على الموقع.</p>
+      <ol class="steps">
+        <li>
+          <span class="num">١</span>
+          <div><b>سجّل اسمك ورقمك</b><p>من أول شاشة، مرة واحدة بس.</p></div>
+        </li>
+        <li>
+          <span class="num">٢</span>
+          <div><b>اختار الصف أو المرحلة</b><p>صف واحد بـ100 جنيه للابتدائي، والمرحلة كلها بـ500.</p></div>
+        </li>
+        <li>
+          <span class="num">٣</span>
+          <div><b>حوّل وارفع صورة التحويل</b><p>إنستا باي أو محفظة على <span data-paynum>01279217092</span>.</p></div>
+        </li>
+        <li>
+          <span class="num">٤</span>
+          <div><b>استلم ملف اللينكات</b><p>من «طلباتي» برقم موبايلك، بعد تأكيد الدفع.</p></div>
+        </li>
+      </ol>
+    </section>
+  </section>
+
+  <!-- ==================== 2. المنتجات ==================== -->
+  <section class="view" id="view-products" hidden>
+    <h1 class="page-title">اختار اللي عايزه</h1>
+    <p class="sec-sub">السعر ثابت لكل صف. ولو عندك أكتر من صف في نفس المرحلة، خد المرحلة كلها.</p>
+
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-stage="prim" role="tab" type="button">ابتدائي (١–٦)</button>
+      <button class="tab" data-stage="prep" role="tab" type="button">إعدادي (١–٣)</button>
+    </div>
+
+    <div class="stage-box" id="stageBox"><!-- المرحلة كاملة --></div>
+
+    <div class="list" id="gradeList"><!-- كروت الصفوف --></div>
+
+    <p class="fine center">الأسعار بالجنيه المصري، والدفع تحويل إنستا باي أو محفظة موبايل.</p>
+  </section>
+
+  <!-- ==================== 3. الدفع ==================== -->
+  <section class="view" id="view-pay" hidden>
+    <h1 class="page-title">الدفع</h1>
+    <p class="sec-sub">راجع طلبك، حوّل المبلغ، وارفع صورة التحويل.</p>
+
+    <div class="card">
+      <div class="row-between">
+        <h2 class="card-title">طلبك</h2>
+        <button class="link-btn" data-go="products" type="button">تعديل</button>
+      </div>
+      <ul class="sum-list" id="sumList"></ul>
+      <div class="sum-total">
+        <span>الإجمالي</span>
+        <b id="sumTotal">0 جنيه</b>
+      </div>
+    </div>
+
+    <div class="card pay-card">
+      <h2 class="card-title">حوّل المبلغ على</h2>
+      <p class="card-sub">نفس الرقم بيشتغل للاتنين. حوّل المبلغ بالظبط زي ما هو مكتوب فوق.</p>
+
+      <div class="pay-row">
+        <span class="pay-chip insta">إنستا باي</span>
+        <b class="pay-num" dir="ltr">01279217092</b>
+        <button class="copy-btn" data-copy="01279217092" type="button">نسخ</button>
+      </div>
+      <div class="pay-row">
+        <span class="pay-chip wallet">محفظة موبايل</span>
+        <b class="pay-num" dir="ltr">01279217092</b>
+        <button class="copy-btn" data-copy="01279217092" type="button">نسخ</button>
+      </div>
+      <p class="fine">لو التطبيق بيطلب اسم المستفيد، اسألنا على نفس الرقم قبل ما تحوّل.</p>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">صورة التحويل</h2>
+      <p class="card-sub">سكرين شوت من تطبيق البنك أو المحفظة، واضح فيه المبلغ والتاريخ.</p>
+      <label class="drop" id="dropZone" for="proofInput">
+        <input type="file" id="proofInput" accept="image/*" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="drop-t">اضغط وارفع صورة التحويل</span>
+        <span class="drop-s">صورة واحدة · JPG أو PNG</span>
+      </label>
+      <div class="preview" id="proofPreview" hidden>
+        <img id="proofImg" alt="صورة التحويل المرفوعة">
+        <div class="preview-side">
+          <b>الصورة جاهزة</b>
+          <span id="proofMeta"></span>
+          <button class="link-btn danger" id="proofRemove" type="button">شيل الصورة</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-block big" id="confirmBtn" type="button" disabled>تأكيد الطلب</button>
+    <p class="fine center" id="confirmHint">لازم ترفع صورة التحويل الأول.</p>
+    <p class="fine center">بعد التأكيد، طلبك هيبقى «في انتظار تأكيد الدفع» لحد ما نراجع التحويل، وبعدها «تم التأكيد».</p>
+  </section>
+
+  <!-- ==================== 4. طلباتي ==================== -->
+  <section class="view" id="view-orders" hidden>
+    <div class="orders-head">
+      <div>
+        <h1 class="page-title">طلباتي</h1>
+        <p class="sec-sub" id="ordersWho">—</p>
+      </div>
+      <button class="link-btn" id="switchPhone" type="button">تغيير الرقم</button>
+    </div>
+
+    <div class="list" id="ordersList"></div>
+
+    <div class="card empty" id="ordersEmpty" hidden>
+      <b>مفيش طلبات على الرقم ده</b>
+      <p>لو لسه بتشتري، اختار صفك الأول. ولو اشتريت قبل كده، اتأكد إن الرقم مكتوب صح.</p>
+      <button class="btn btn-primary" data-go="products" type="button">اختار صفك</button>
+    </div>
+
+    <button class="btn btn-ghost btn-block" data-go="products" type="button" id="buyMore">اشتري صف كمان</button>
+  </section>
+
+</main>
+
+<!-- شريط السلة -->
+<div class="cartbar" id="cartbar" hidden>
+  <div class="cartbar-in">
+    <div class="cart-sum">
+      <span id="cartCount">0 عنصر</span>
+      <b id="cartTotal">0 جنيه</b>
+    </div>
+    <button class="btn btn-primary" id="goPay" type="button">كمل الدفع</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<footer class="site-foot">
+  <b>Mr. Ameen Sharqawy</b>
+  <p class="footsub">القاموس الناطق</p>
+  <p>للاستفسار: <span dir="ltr" data-paynum>01279217092</span></p>
+  <p class="fine">الدفع تحويل يدوي على إنستا باي أو محفظة موبايل، ومفيش بوابة دفع على الموقع.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
