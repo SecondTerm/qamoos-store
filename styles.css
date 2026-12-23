@@ -380,3 +380,19 @@ body.flat .wrap{padding-bottom:24px}
 }
 @media (max-width:380px){ .btext .wordmark{font-size:.92rem} }
 .site-foot .footsub{margin:.15rem 0 0;font-size:.86rem;opacity:.85}
+
+
+/* ---- demo-only notice: the preview must never invite a real transfer ---- */
+.demo-bar{
+  background:#7f1d1d;color:#fff;padding:.55rem .9rem;text-align:center;
+  font-size:.82rem;line-height:1.5;display:flex;gap:.4rem;flex-wrap:wrap;
+  justify-content:center;align-items:baseline;direction:rtl;
+}
+.demo-bar b{font-weight:800}
+.demo-bar span{opacity:.95}
+.demo-note{
+  margin:.9rem 0 1.1rem;padding:.85rem 1rem;border-radius:14px;
+  background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d;
+  font-size:.9rem;line-height:1.65;
+}
+.demo-note b{display:block;margin-bottom:.15rem;font-weight:800}
