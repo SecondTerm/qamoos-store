@@ -11,31 +11,56 @@
 
 const GRADES = {
   prim: [
-    { id:'prim1', name:'أولى ابتدائي',   tag:'١', price:100 },
-    { id:'prim2', name:'تانية ابتدائي',  tag:'٢', price:100 },
-    { id:'prim3', name:'تالتة ابتدائي',  tag:'٣', price:100 },
-    { id:'prim4', name:'رابعة ابتدائي',  tag:'٤', price:100 },
-    { id:'prim5', name:'خامسة ابتدائي',  tag:'٥', price:100 },
-    { id:'prim6', name:'سادسة ابتدائي',  tag:'٦', price:100 },
+    { id:'prim1', name:'أولى ابتدائي',   tag:'١', price:150 },
+    { id:'prim2', name:'تانية ابتدائي',  tag:'٢', price:150 },
+    { id:'prim3', name:'تالتة ابتدائي',  tag:'٣', price:150 },
+    { id:'prim4', name:'رابعة ابتدائي',  tag:'٤', price:150 },
+    { id:'prim5', name:'خامسة ابتدائي',  tag:'٥', price:150 },
+    { id:'prim6', name:'سادسة ابتدائي',  tag:'٦', price:150 },
   ],
   prep: [
-    { id:'prep1', name:'أولى إعدادي',  tag:'١', price:200 },
-    { id:'prep2', name:'تانية إعدادي', tag:'٢', price:200 },
-    { id:'prep3', name:'تالتة إعدادي', tag:'٣', price:200 },
+    { id:'prep1', name:'أولى إعدادي',  tag:'١', price:250 },
+    { id:'prep2', name:'تانية إعدادي', tag:'٢', price:250 },
+    { id:'prep3', name:'تالتة إعدادي', tag:'٣', price:250 },
   ],
 };
 
 const STAGES = {
-  prim: { id:'stage-prim', name:'المرحلة الابتدائية كاملة', price:500,
+  prim: { id:'stage-prim', name:'المرحلة الابتدائية كاملة', price:600,
           sub:'الصفوف الستة من أولى لسادسة ابتدائي', grades:['prim1','prim2','prim3','prim4','prim5','prim6'] },
-  prep: { id:'stage-prep', name:'المرحلة الإعدادية كاملة', price:500,
+  prep: { id:'stage-prep', name:'المرحلة الإعدادية كاملة', price:600,
           sub:'الصفوف الثلاثة من أولى لتالتة إعدادي', grades:['prep1','prep2','prep3'] },
 };
 
+/* باقة ٣ صفوف: في الابتدائي بس.
+   في الإعدادي الـ٣ صفوف هما المرحلة كلها بنفس السعر (600)،
+   فمفيش باقة منفصلة هناك — عشان السعر ما يظهرش مرتين لحاجة واحدة. */
+const BUNDLES = {
+  prim: { id:'bundle-prim3', name:'أي ٣ صفوف ابتدائي', price:350, stage:'prim', pick:3,
+          sub:'اختار أي ٣ صفوف من الستة' },
+};
+
+/* أسعار الصفحة بتتكتب من الأرقام دي، مفيش سعر مكتوب بالإيد في HTML */
+const PRICE_LINE = {
+  prim: 'صف واحد بـ150 جنيه، وأي ٣ صفوف بـ350، والمرحلة كلها (٦ صفوف) بـ600.',
+  prep: 'صف واحد بـ250 جنيه، والمرحلة كلها (٣ صفوف) بـ600.',
+};
+
 /* كل عنصر في السلة أو الطلب بيتمثل بالـ id بتاعه */
+function bundleGrades(id){
+  const picked = State.bundle[id] || [];
+  return picked.map(gid => [...GRADES.prim, ...GRADES.prep].find(g => g.id === gid)).filter(Boolean);
+}
+
 function findItem(id){
   for (const g of [...GRADES.prim, ...GRADES.prep]) if (g.id === id) return {...g, kind:'grade'};
   for (const s of Object.values(STAGES)) if (s.id === id) return {...s, kind:'stage'};
+  for (const b of Object.values(BUNDLES)){
+    if (b.id !== id) continue;
+    const picked = bundleGrades(id);
+    return { ...b, kind:'bundle', grades:picked.map(g => g.id),
+             name: picked.length ? `${b.name} (${picked.map(g => g.name).join('، ')})` : b.name };
+  }
   return null;
 }
 /* رقم الدفع: نفس الرقم لإنستا باي والمحفظة. غيّره هنا وبس. */
@@ -49,6 +74,7 @@ const cartCountLabel = n => n === 0 ? 'السلة فاضية' : n === 1 ? 'عن�
 const LS = {
   user:   'qamoos.user',
   cart:   'qamoos.cart',
+  bundle: 'qamoos.bundle',  // الصفوف المختارة في باقة الـ٣
   orders: 'qamoos.orders',
   phone:  'qamoos.phone',   // آخر رقم استخدمه للدخول (متابعة بدون اسم)
 };
@@ -60,6 +86,7 @@ const State = {
   user:   read(LS.user, null),          // { name, phone }
   phone:  read(LS.phone, null),         // الرقم اللي بنعرض بيه الطلبات
   cart:   read(LS.cart, []),            // [id]
+  bundle: read(LS.bundle, {}),          // { 'bundle-prim3': ['prim1','prim2','prim3'] }
   orders: read(LS.orders, []),          // [order]
   view:   'welcome',
   stage:  'prim',
@@ -213,8 +240,13 @@ $('#form-lookup').addEventListener('submit', async e => {
 function renderProducts(){
   const stage = State.stage;
   const st = STAGES[stage];
+  const bundle = BUNDLES[stage] || null;
   const inCart = id => State.cart.includes(id);
   const stageInCart = Object.values(STAGES).find(s => State.cart.includes(s.id));
+  const bundleInCart = !!(bundle && inCart(bundle.id));
+  const coveredByBundle = gid => !!bundleInCart && (State.bundle[bundle.id] || []).includes(gid);
+
+  $('#productsSub').textContent = PRICE_LINE[stage];
 
   $('#stageBox').innerHTML = `
     <div class="stage-card">
@@ -227,44 +259,84 @@ function renderProducts(){
           ${inCart(st.id) ? 'في السلة ✓' : 'ضيف المرحلة'}
         </button>
       </div>
-    </div>`;
+    </div>
+    ${bundle ? `
+    <div class="stage-card bundle-card">
+      <span class="tag alt">باقة ٣ صفوف</span>
+      <h3>${bundle.name}</h3>
+      <p class="st-sub">${bundle.sub} — السعر واحد مهما اختارت.</p>
+      <div class="st-foot">
+        <div class="price">${money(bundle.price)}</div>
+        ${stageInCart && stageInCart.id === st.id
+          ? '<span class="cov">داخل المرحلة ✓</span>'
+          : `<button class="add-btn ${bundleInCart ? 'on' : ''}" data-add="${bundle.id}" type="button">
+               ${bundleInCart ? 'في السلة ✓' : `اختار ${bundle.pick} صفوف`}
+             </button>`}
+      </div>
+    </div>` : ''}`;
 
   $('#gradeList').innerHTML = GRADES[stage].map(g => {
     const covered = !!(stageInCart && stageInCart.grades.includes(g.id));
+    const inBundle = coveredByBundle(g.id);
     return `
-    <div class="item ${inCart(g.id) ? 'in-cart' : ''}">
+    <div class="item ${inCart(g.id) || inBundle ? 'in-cart' : ''}">
       <div class="ico">${g.tag}</div>
       <div class="body">
         <b>${g.name}</b>
         <span>قاموس الصف كامل</span>
       </div>
       <div class="side">
-        ${covered ? '' : `<div class="p">${money(g.price)}</div>`}
+        ${covered || inBundle ? '' : `<div class="p">${money(g.price)}</div>`}
         ${covered
           ? '<span class="cov">داخل المرحلة ✓</span>'
-          : `<button class="add-btn ${inCart(g.id) ? 'on' : ''}" data-add="${g.id}" type="button">${inCart(g.id) ? 'في السلة ✓' : 'ضيف'}</button>`}
+          : inBundle
+            ? '<span class="cov">داخل باقة الـ٣ ✓</span>'
+            : `<button class="add-btn ${inCart(g.id) ? 'on' : ''}" data-add="${g.id}" type="button">${inCart(g.id) ? 'في السلة ✓' : 'ضيف'}</button>`}
       </div>
     </div>`;
   }).join('');
 
-  $$('.add-btn').forEach(b => b.addEventListener('click', () => toggleCart(b.dataset.add)));
+  $$('.add-btn').forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.add;
+    const it = findItem(id);
+    if (it && it.kind === 'bundle' && !State.cart.includes(id)) return openBundlePicker(id);
+    toggleCart(id);
+  }));
   renderCartBar();
+}
+
+/* المرحلة اللي العنصر بتاعها: صف أو مرحلة أو باقة */
+function stageKeyOf(id){
+  for (const [k, s] of Object.entries(STAGES)){
+    if (s.id === id || s.grades.includes(id)) return k;
+  }
+  for (const [k, b] of Object.entries(BUNDLES)) if (b.id === id) return k;
+  return null;
 }
 
 function toggleCart(id){
   const item = findItem(id);
   if (!item) return;
+  const key = stageKeyOf(id);
   const stageInCart = Object.values(STAGES).find(s => State.cart.includes(s.id));
   if (stageInCart && item.kind === 'grade' && stageInCart.grades.includes(id)) return;  // داخلة في المرحلة
+  if (stageInCart && item.kind === 'bundle' && STAGES[key].id === stageInCart.id) return;
+  const bundleForStage = BUNDLES[key];
+  if (item.kind === 'grade' && bundleForStage && State.cart.includes(bundleForStage.id)
+      && (State.bundle[bundleForStage.id] || []).includes(id)) return;  // داخلة في باقة الـ٣
   const has = State.cart.includes(id);
 
   if (has){
     State.cart = State.cart.filter(x => x !== id);
+    if (item.kind === 'bundle'){ delete State.bundle[id]; write(LS.bundle, State.bundle); }
     toast(`شيلنا ${item.name} من السلة.`);
   } else if (item.kind === 'stage'){
-    /* المرحلة كاملة بتشيل الصفوف المنفردة اللي جواها، عشان ميتحسبوش مرتين */
-    const removed = State.cart.filter(x => item.grades.includes(x));
-    State.cart = State.cart.filter(x => !item.grades.includes(x));
+    /* المرحلة كاملة بتشيل الصفوف المنفردة والباقة اللي جواها، عشان ميتحسبوش مرتين */
+    const bundleId = bundleForStage && bundleForStage.id;
+    const covered = [...item.grades, ...(bundleId ? [bundleId] : [])];
+    const removed = State.cart.filter(x => covered.includes(x));
+    State.cart = State.cart.filter(x => !covered.includes(x));
+    if (bundleId && State.bundle[bundleId]){ delete State.bundle[bundleId]; write(LS.bundle, State.bundle); }
     State.cart.push(id);
     toast(removed.length
       ? `ضفنا ${item.name}، وشيلنا ${removed.length} صف كان في السلة.`
@@ -284,6 +356,74 @@ function toggleCart(id){
   write(LS.cart, State.cart);
   if (State.view === 'products') renderProducts(); else renderCartBar();
 }
+
+/* ---------------- اختيار صفوف باقة الـ٣ ---------------- */
+
+let pickSel = [];
+let pickBundleId = null;
+
+function openBundlePicker(id){
+  const b = findItem(id);
+  if (!b) return;
+  pickBundleId = id;
+  pickSel = [];
+  $('#bundleTitle').textContent = `اختار ${b.pick} صفوف`;
+  $('#bundleSub').textContent = `أي ${b.pick} صفوف من ${GRADES[b.stage].length} بـ${money(b.price)} — السعر واحد مهما اختارت.`;
+  paintPickList(b);
+  $('#bundleSheet').hidden = false;
+  document.body.classList.add('sheet-open');
+}
+
+function closeBundlePicker(){
+  $('#bundleSheet').hidden = true;
+  document.body.classList.remove('sheet-open');
+  pickBundleId = null;
+  pickSel = [];
+}
+
+function paintPickList(b){
+  $('#bundlePickList').innerHTML = GRADES[b.stage].map(g => `
+    <button class="pick ${pickSel.includes(g.id) ? 'on' : ''}" data-pick="${g.id}" type="button">
+      <span class="pick-ico">${g.tag}</span>
+      <span class="pick-nm">${g.name}</span>
+      <span class="pick-tick">✓</span>
+    </button>`).join('');
+  $$('[data-pick]').forEach(el => el.addEventListener('click', () => {
+    const gid = el.dataset.pick;
+    if (pickSel.includes(gid)) pickSel = pickSel.filter(x => x !== gid);
+    else if (pickSel.length < b.pick) pickSel.push(gid);
+    paintPickList(b);
+  }));
+  $('#bundlePickCount').textContent = `${pickSel.length} من ${b.pick}`;
+  $('#bundlePickDone').disabled = pickSel.length !== b.pick;
+}
+
+function addBundle(id, picked){
+  const b = Object.values(BUNDLES).find(x => x.id === id);
+  if (!b || picked.length !== b.pick) return;
+  State.bundle[id] = [...picked];
+  const removed = State.cart.filter(x => picked.includes(x));
+  State.cart = State.cart.filter(x => !picked.includes(x) && x !== id);
+  State.cart.push(id);
+  write(LS.bundle, State.bundle);
+  write(LS.cart, State.cart);
+  toast(removed.length
+    ? `ضفنا ${b.name}، وشيلنا ${removed.length} صف كان في السلة.`
+    : `ضفنا ${b.name} للسلة.`);
+  renderProducts();
+}
+
+$('#bundlePickDone').addEventListener('click', () => {
+  if (!pickBundleId) return;
+  const id = pickBundleId;
+  const picked = [...pickSel];
+  closeBundlePicker();
+  addBundle(id, picked);
+});
+$$('[data-sheet-close]').forEach(el => el.addEventListener('click', closeBundlePicker));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('#bundleSheet').hidden) closeBundlePicker();
+});
 
 function cartTotal(){ return State.cart.reduce((s, id) => s + (findItem(id)?.price || 0), 0); }
 
@@ -312,7 +452,9 @@ function renderPay(){
   const items = State.cart.map(findItem).filter(Boolean);
   $('#sumList').innerHTML = items.map(i => `
     <li>
-      <span class="nm">${i.name}${i.kind === 'stage' ? '<small>المرحلة كاملة</small>' : ''}</span>
+      <span class="nm">${i.name}${i.kind === 'stage'
+        ? '<small>المرحلة كاملة</small>'
+        : i.kind === 'bundle' ? `<small>باقة ${i.pick} صفوف</small>` : ''}</span>
       <span class="pr">${money(i.price)}</span>
     </li>`).join('');
   $('#sumTotal').textContent = money(cartTotal());
@@ -574,6 +716,18 @@ function seedDemo(){
   if (stageParam && STAGES[stageParam]){
     State.stage = stageParam;
     $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.stage === stageParam));
+  }
+
+  const bundleParam = params.get('bundle');   // لقطات شاشة: ?bundle=prim1,prim2,prim3
+  if (bundleParam){
+    const ids = bundleParam.split(',').map(s => s.trim()).filter(Boolean);
+    const b = Object.values(BUNDLES).find(x => ids.length === x.pick && ids.every(i => GRADES[x.stage].some(g => g.id === i)));
+    if (b){
+      State.bundle[b.id] = ids;
+      if (!State.cart.includes(b.id)) State.cart.push(b.id);
+      write(LS.bundle, State.bundle);
+      write(LS.cart, State.cart);
+    }
   }
 
   const viewParam = params.get('view');
