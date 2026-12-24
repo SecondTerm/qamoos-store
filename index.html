@@ -106,7 +106,7 @@
         </li>
         <li>
           <span class="num">٢</span>
-          <div><b>اختار الصف أو المرحلة</b><p>صف واحد بـ100 جنيه للابتدائي، والمرحلة كلها بـ500.</p></div>
+          <div><b>اختار الصف أو المرحلة</b><p>ابتدائي: صف بـ150 جنيه، ٣ صفوف بـ350، والمرحلة كلها بـ600. إعدادي: صف بـ250، والمرحلة كلها بـ600.</p></div>
         </li>
         <li>
           <span class="num">٣</span>
@@ -123,7 +123,7 @@
   <!-- ==================== 2. المنتجات ==================== -->
   <section class="view" id="view-products" hidden>
     <h1 class="page-title">اختار اللي عايزه</h1>
-    <p class="sec-sub">السعر ثابت لكل صف. ولو عندك أكتر من صف في نفس المرحلة، خد المرحلة كلها.</p>
+    <p class="sec-sub" id="productsSub">صف واحد بـ150 جنيه، وأي ٣ صفوف بـ350، والمرحلة كلها بـ600.</p>
 
     <div class="tabs" role="tablist">
       <button class="tab on" data-stage="prim" role="tab" type="button">ابتدائي (١–٦)</button>
@@ -233,6 +233,20 @@
 </div>
 
 <div class="toast" id="toast" hidden></div>
+
+<!-- شيت اختيار صفوف باقة الـ٣ (الابتدائي) -->
+<div class="sheet" id="bundleSheet" hidden>
+  <div class="sheet-veil" data-sheet-close></div>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="bundleTitle">
+    <h3 id="bundleTitle">اختار ٣ صفوف</h3>
+    <p class="sheet-sub" id="bundleSub">أي ٣ صفوف من الستة بـ350 جنيه.</p>
+    <div class="pick-list" id="bundlePickList"></div>
+    <div class="sheet-foot">
+      <span id="bundlePickCount">0 من 3</span>
+      <button class="btn btn-primary" id="bundlePickDone" type="button" disabled>ضيف الباقة</button>
+    </div>
+  </div>
+</div>
 
 <footer class="site-foot">
   <b>Mr. Ameen Sharqawy</b>
